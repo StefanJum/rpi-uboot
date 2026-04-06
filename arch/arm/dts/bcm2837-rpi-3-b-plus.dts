@@ -10,8 +10,8 @@
 	model = "Raspberry Pi 3 Model B+";
 
 	chosen {
-		/* 8250 auxiliary UART instead of pl011 */
-		stdout-path = "serial1:115200n8";
+		/* PL011 (uart0) on GPIO 14/15; Bluetooth disabled via disable-bt overlay */
+		stdout-path = "serial0:115200n8";
 	};
 
 	memory@0 {
@@ -162,22 +162,19 @@
 	bus-width = <4>;
 };
 
-/* uart0 communicates with the BT module */
+/*
+ * uart0 (PL011) on GPIO 14 (TX) / GPIO 15 (RX).
+ * Bluetooth is disabled; the RPi firmware config.txt carries
+ * dtoverlay=disable-bt which routes PL011 to the GPIO header.
+ * This mirrors that routing inside U-Boot's own device tree.
+ */
 &uart0 {
 	pinctrl-names = "default";
-	pinctrl-0 = <&uart0_ctsrts_gpio30 &uart0_gpio32 &gpclk2_gpio43>;
+	pinctrl-0 = <&uart0_gpio14>;
 	status = "okay";
-
-	bluetooth {
-		compatible = "brcm,bcm43438-bt";
-		max-speed = <2000000>;
-		shutdown-gpios = <&expgpio 0 GPIO_ACTIVE_HIGH>;
-	};
 };
 
-/* uart1 is mapped to the pin header */
+/* uart1 (mini-UART) disabled — BT not in use */
 &uart1 {
-	pinctrl-names = "default";
-	pinctrl-0 = <&uart1_gpio14>;
-	status = "okay";
+	status = "disabled";
 };
